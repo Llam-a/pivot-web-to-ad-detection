@@ -1,0 +1,15 @@
+``` Rule PIVOT - D1 - svc-backup dang nhap tu IP la
+    ATT&CK      : T1078 Valid Accounts
+    Ten trong Splunk: "PIVOT - D1 - svc-backup dang nhap tu IP la"
+    Logic       : svc-backup la service account CHI danh cho web01 (192.168.48.40).
+                  Dang nhap thanh cong (4624) tu bat ky IP nao khac .40 = lam dung tai khoan.
+                  Gom theo IP nguon: so lan, cac may dich, thoi diem dau/cuoi.
+    Can         : audit Logon tren cac may domain (4624 ve index=wineventlog).
+    Alert       : cron */5, Time Range -5m@m -> now, trigger Once, throttle 60s, severity High.
+    Test        : duong tinh (nxc tu Kali .50 -> WS01/WS02/DC01) va am tinh (smbclient hop le
+                  tu web01 .40 khong keu); da xac nhan keu that trong Triggered Alerts.
+    Luu y       : KHONG dung field ElevatedToken de xac dinh quyen admin - DC01 bao Yes
+                  du svc-backup khong phai admin tren DC01 (xem README muc 5.4). ```
+index=wineventlog EventCode=4624 TargetUserName="svc-backup" IpAddress!="192.168.48.40"
+| stats count values(host) as may_dich min(_time) as lan_dau max(_time) as lan_cuoi by IpAddress
+| convert ctime(lan_dau) ctime(lan_cuoi)

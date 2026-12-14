@@ -1,0 +1,14 @@
+``` Rule WEB01 - D2 - Command Injection tren web01
+    ATT&CK      : T1190 Exploit Public-Facing Application
+    Ten trong Splunk: "WEB01 - D2 - Command injection"
+    Logic       : www-data chay chuong trinh KHAC "sh"/"ping" (chuc nang ping cua trang) la bat thuong.
+    Loai tru    : "sh","ping" (hoat dong binh thuong cua trang); "git" (false positive: setup.php
+                  cua DVWA tu chay `git -c safe.directory=* log -1` - xem README muc 5.3).
+    auid=4294967295 : chi lay lenh do Apache sinh ra, bo lenh admin test bang `sudo -u www-data` (auid=1000).
+    Can         : auditd rule www_exec tren web01 (xem config/web01_auditd.rules).
+                  Access log KHONG ghi body POST nen phai bat o tang OS bang auditd execve.
+    Alert       : cron */5, Time Range -5m@m -> now, trigger Once, throttle 60s, severity High.
+    Test        : duong tinh (whoami/ls/cat tu Kali) va am tinh (ping 127.0.0.1 don thuan khong keu);
+                  da xac nhan keu that trong Triggered Alerts. ```
+index=linux host=web01 sourcetype=linux_audit type=SYSCALL key=www_exec auid=4294967295 NOT comm IN ("sh", "ping", "git")
+| table _time comm exe auid

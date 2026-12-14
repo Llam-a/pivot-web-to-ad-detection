@@ -1,0 +1,6 @@
+# /etc/audit/rules.d/web01.rules  (tren web01)
+# Ghi lai moi lan www-data (euid=33) chay mot chuong trinh (execve).
+# Nap: sudo augenrules --load   |   Kiem tra: sudo auditctl -l
+# Luu y: nhan -k chi gan vao ban ghi SYSCALL, khong gan vao EXECVE/PATH/PROCTITLE.
+#        Rule chi thay lenh tao TIEN TRINH MOI; builtin cua shell (echo, $(< file)) khong sinh execve.
+-a always,exit -F arch=b64 -S execve -F euid=33 -k www_exec
